@@ -1,8 +1,8 @@
 {
-  "appId": "com.aras302.faynabiz",
-  "appName": "FayNabız",
+  "appId": "com.aras302.depremvarlite",
+  "appName": "DepremVar Lite",
   "webDir": "www",
-  "android": {
-    "allowMixedContent": false
+  "server": {
+    "androidScheme": "https"
   }
 }
