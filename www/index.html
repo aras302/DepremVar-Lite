@@ -1,748 +1,1419 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>DepremVar Lite</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<style>
-:root{--bg:#060913;--pn:#0d1323;--cd:#131c31;--bd:#1e2d4a;--tx:#f1f5f9;--dm:#94a3b8;--cy:#38bdf8;--gr:#10b981;--ye:#f59e0b;--rd:#ef4444;--pu:#a855f7}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--tx);width:100%;max-width:100vw;min-height:100vh;overflow-x:hidden}
-@keyframes bl{50%{opacity:.7}}
-#sos{display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#dc2626;color:#fff;padding:10px 12px;font-weight:800;font-size:.84rem;align-items:center;justify-content:center;gap:12px;animation:bl .9s infinite;box-shadow:0 4px 20px rgba(220,38,38,.6)}
-#sos.on{display:flex}
-#sos button{background:#fff;color:#dc2626;border:0;font-weight:900;padding:6px 12px}
-#auth-gate{display:none;position:fixed;inset:0;z-index:9500;background:rgba(6,9,19,.92);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:14px;overflow-y:auto}
-#auth-gate.open{display:flex}
-.auth-card{width:100%;max-width:420px;background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
-.auth-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--cd);padding:4px;border-radius:10px;border:1px solid var(--bd)}
-.auth-mode button{min-height:36px;border:0;background:transparent;color:var(--dm)}
-.auth-mode button.on{background:var(--cy);color:#060913;font-weight:800}
-.hd{background:var(--pn);border-bottom:1px solid var(--bd);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-.logo{width:38px;height:38px;border-radius:10px;flex-shrink:0;background:linear-gradient(135deg,var(--cy),#818cf8);color:#060913;font-weight:900;display:flex;align-items:center;justify-content:center}
-.ttl{font-size:1.05rem;font-weight:800}.sub{font-size:.72rem;color:var(--cy)}
-.pill{display:flex;align-items:center;gap:6px;background:var(--cd);border:1px solid var(--bd);padding:5px 10px;border-radius:99px;font-size:.72rem;color:var(--dm);white-space:nowrap;cursor:pointer}
-.pill i{width:7px;height:7px;border-radius:50%;background:var(--gr)}
-.pill.bg-on{border-color:var(--gr);color:var(--tx)}
-.pill.admin{border-color:var(--pu);color:#e9d5ff}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--pn);border-bottom:1px solid var(--bd);padding:8px 12px;position:sticky;top:0;z-index:100}
-.tab{padding:6px 2px;font-size:.74rem;line-height:1.35}
-.tab.on{background:var(--cy);color:#060913;border-color:var(--cy);font-weight:800}
-main{max-width:1400px;margin:0 auto;padding:12px}
-.sec{display:none;flex-direction:column;gap:14px}.sec.on{display:flex}
-select,input,textarea,button{background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:9px 11px;font-size:.83rem;min-height:40px;outline:none}
-button{cursor:pointer;font-weight:600}button:active{transform:scale(.98)}
-.pr{background:var(--cy);color:#060913;border:0;font-weight:800}
-.ok{background:rgba(16,185,129,.14);color:var(--gr);border-color:var(--gr)}
-.dg{background:rgba(239,68,68,.16);color:var(--rd);border-color:var(--rd)}
-.dg.on{background:var(--rd);color:#fff;animation:bl .9s infinite}
-.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.kpi{background:var(--pn);border:1px solid var(--bd);border-left:3.5px solid var(--cy);border-radius:10px;padding:12px;min-width:0}
-.kpi.r{border-left-color:var(--rd)}.kpi.y{border-left-color:var(--ye)}.kpi.g{border-left-color:var(--gr)}
-.kl{font-size:.68rem;color:var(--dm);text-transform:uppercase}
-.kn{font-size:1.25rem;font-weight:800;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kt{font-size:.7rem;color:var(--dm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card{background:var(--pn);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
-.ch{padding:11px 14px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.88rem;font-weight:700}
-.cb{padding:14px;display:flex;flex-direction:column;gap:12px}
-.fil,.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.w{grid-column:span 2}
-.split,.two{display:flex;flex-direction:column;gap:14px}
-#map{width:100%;height:390px;background:#091326;position:relative;z-index:1}
-.leaflet-container{background:#091326;font-family:inherit}
-.leaflet-container input{min-height:0;width:auto;padding:0;background:none;border:0}
-.leaflet-tooltip{background:#0d1323;color:#f1f5f9;border-color:#1e2d4a;font-size:11px}
-#mi{padding:9px 12px;font-size:.75rem;color:var(--dm);background:var(--cd);border-top:1px solid var(--bd)}
-.list{max-height:390px;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.q{padding:11px 13px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:11px;cursor:pointer}.q.s{background:var(--cd)}
-.mb{width:44px;height:44px;border-radius:10px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:.96rem;border:1px solid}
-.mb small{font-size:.58rem;font-weight:600}
-.qi{flex:1;min-width:0}.qp{font-size:.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qm{font-size:.72rem;color:var(--dm);margin-top:3px;display:flex;justify-content:space-between;gap:6px}
-.src-tag{display:inline-block;font-size:.64rem;padding:1px 6px;border-radius:4px;background:rgba(56,189,248,.14);color:var(--cy);border:1px solid rgba(56,189,248,.3);margin-left:6px;vertical-align:middle}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:.78rem}
-.kv span,.mt span,.res span{display:block;font-size:.69rem;color:var(--dm)}
-#wc{width:100%;height:135px;background:#04070f;border:1px solid var(--bd);border-radius:8px;display:block}
-.mt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.mt div{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:8px;text-align:center;min-width:0}
-.mt b{display:block;font-size:.88rem;color:var(--cy);margin-top:2px}
-.nt{padding:10px 12px;border-radius:8px;font-size:.78rem;line-height:1.4;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35);color:var(--gr)}
-.nt.bad{background:rgba(239,68,68,.16);border-color:var(--rd);color:#fca5a5}
-.nt.wn{background:rgba(245,158,11,.14);border-color:var(--ye);color:#fcd34d}
-.nt.pu{background:rgba(168,85,247,.14);border-color:var(--pu);color:#e9d5ff}
-.fg{display:flex;flex-direction:column;gap:4px}.fg label{font-size:.73rem;color:var(--dm);font-weight:600}.fg input,.fg select,.fg textarea{width:100%}
-.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:11px}
-.res b{display:block;font-size:1rem;color:var(--ye);margin-top:2px}
-.br{display:flex;justify-content:space-between;font-size:.76rem;color:var(--dm);margin-bottom:4px}
-.bg{height:10px;background:var(--cd);border-radius:6px;overflow:hidden}.bg i{display:block;height:100%}
-.st{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
-.st b{display:block;font-size:.84rem}.st span{display:block;font-size:.72rem;color:var(--dm);margin-top:2px}
-.sw{position:relative;display:inline-block;width:48px;height:26px;flex-shrink:0}
-.sw input{opacity:0;width:0;height:0;min-height:0}
-.sl{position:absolute;cursor:pointer;inset:0;background:#1e2d4a;border-radius:34px;transition:.25s}
-.sl:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.25s}
-.sw input:checked+.sl{background:var(--gr)}
-.sw input:checked+.sl:before{transform:translateX(22px)}
-.ck{display:flex;align-items:center;gap:10px;background:var(--cd);border:1px solid var(--bd);padding:10px 12px;border-radius:8px;font-size:.8rem;cursor:pointer}
-.ck input{width:18px;height:18px;min-height:18px;accent-color:var(--cy)}.ck.d span{text-decoration:line-through;color:#64748b}
-.logs{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
-.le{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:.74rem;display:flex;justify-content:space-between;gap:8px}
-.le span+span{color:var(--dm);white-space:nowrap}
-.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:8px;background:var(--cd)}
-table{width:100%;border-collapse:collapse;font-size:.76rem;min-width:420px}
-th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}th{background:var(--pn);color:var(--dm)}
-.fc{display:grid;gap:8px}.fb{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:.76rem;line-height:1.4}.fb b{display:block;color:var(--cy);margin-bottom:4px}
-.alert-box{background:linear-gradient(135deg,rgba(56,189,248,.08),rgba(16,185,129,.08));border:1px solid rgba(56,189,248,.3);border-radius:10px;padding:12px}
-.badge{padding:4px 9px;border-radius:99px;font-size:.72rem;font-weight:700;border:1px solid var(--bd);background:var(--cd);color:var(--dm);white-space:nowrap}
-.badge.ok{background:rgba(16,185,129,.15);color:var(--gr);border-color:var(--gr)}
-.badge.no{background:rgba(239,68,68,.15);color:#fca5a5;border-color:var(--rd)}
-.ct-item{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem}
-@media(min-width:900px){.kpis{grid-template-columns:repeat(4,1fr)}.split{display:grid;grid-template-columns:1.75fr 1fr;align-items:start}.two{display:grid;grid-template-columns:1fr 1fr;align-items:start}.fc{grid-template-columns:repeat(3,1fr)}#map{height:440px}}
-.ico{width:15px;height:15px;display:inline-block;vertical-align:-2.5px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ico-lg{width:19px;height:19px;display:block;margin:0 auto 2px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ico-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.logo svg{width:22px;height:22px;stroke:#060913;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.map-tools{display:flex;gap:6px;align-items:center}
-.map-tools button{min-height:26px;padding:2px 8px;font-size:.7rem;border-radius:6px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DepremVar Lite — Uydu &amp; Çoklu Kaynak</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121824;
+      --surface-2: #182030;
+      --border: #243047;
+      --text: #eef2f8;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --crit: #ef4444;
+      --ok: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--text);
+    }
+
+    .tab-btn.admin-tab {
+      color: #fca5a5;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #071019;
+      border-color: var(--accent);
+    }
+
+    .btn.danger {
+      background: var(--crit);
+      color: #fff;
+      border-color: var(--crit);
+    }
+
+    .banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.6);
+      font-size: 0.86rem;
+    }
+
+    .banner.show {
+      display: flex;
+    }
+
+    .banner.emergency {
+      background: rgba(239, 68, 68, 0.35);
+      border-color: #ef4444;
+      animation: pulseAlert 1s infinite;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .entry-gate {
+      min-height: 76vh;
+      justify-content: center;
+      padding: 24px 18px;
+      max-width: 460px;
+      width: 100%;
+      margin: 24px auto;
+    }
+
+    .panel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .label-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-weight: 600;
+    }
+
+    .badge.admin {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .auth-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .auth-msg {
+      font-size: 0.82rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .auth-msg.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .auth-msg.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .mag-presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mag-chip {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mag-chip.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    .mag-value {
+      min-width: 58px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    #satCanvas {
+      width: 100%;
+      height: 390px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #07101d;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #satCanvas:active {
+      cursor: grabbing;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .rule-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .selected-info {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .selected-info strong {
+      color: var(--text);
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .card.active {
+      border-color: var(--accent);
+      background: #151e2e;
+    }
+
+    .mag-box {
+      height: 64px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      line-height: 1.1;
+      border: 1px solid var(--border);
+    }
+
+    .mag-box.low {
+      color: var(--ok);
+      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.1);
+    }
+
+    .mag-box.mid {
+      color: var(--warn);
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .mag-box.high {
+      color: var(--crit);
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .mag-num { font-size: 1.25rem; }
+    .mag-tag { font-size: 0.58rem; opacity: 0.92; }
+    .place { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+    .meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); }
+    .empty { text-align: center; padding: 26px 16px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 14px; font-size: 0.9rem; }
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
-<div id="sos">
-  <span id="sos-txt">ACİL UYARI AKTİF</span>
-  <button type="button" onclick="stopAlarm()">SUSTUR</button>
-</div>
-
-<div id="auth-gate">
-  <div class="auth-card">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px">
-        <div class="logo"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg></div>
+  <div class="app">
+    <header id="appHeader" class="topbar hidden">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#182030" stroke="#243047" />
+          <path d="M5 19H11L13.5 11L17.5 26L21.5 14L24.5 19H31" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
         <div>
-          <div style="font-weight:800;font-size:1rem">DepremVar Lite</div>
-          <div style="font-size:.72rem;color:var(--cy)">Supabase Hesap Girişi</div>
+          <div class="brand-title">DepremVar Lite</div>
+          <div class="brand-sub" id="userStatusSub">Uydu • USGS + AFAD + Kandilli + Açık Kaynak</div>
         </div>
       </div>
-      <button type="button" onclick="closeAuthModal()" style="min-height:32px;padding:4px 10px;font-size:.74rem">Kapat</button>
-    </div>
 
-    <div class="auth-mode">
-      <button type="button" id="mode-login" class="on" onclick="setAuthMode('login')">Giriş Yap</button>
-      <button type="button" id="mode-reg" onclick="setAuthMode('register')">Kayıt Ol</button>
-    </div>
+      <div class="top-actions">
+        <nav class="nav-tabs" aria-label="Üst Menü">
+          <button id="tabMain" class="tab-btn active" type="button">Uydu &amp; Liste</button>
+          <button id="tabSettings" class="tab-btn" type="button">Ayarlar</button>
+          <button id="tabAdmin" class="tab-btn admin-tab hidden" type="button">Yönetici</button>
+        </nav>
 
-    <div class="fg">
-      <label>E-posta Adresi</label>
-      <input type="email" id="auth-email" placeholder="ornek@gmail.com">
-    </div>
-    <div class="fg">
-      <label>Şifre (en az 6 karakter)</label>
-      <input type="password" id="auth-pass" placeholder="••••••••">
-    </div>
-
-    <button type="button" class="pr" id="auth-submit-btn" onclick="submitSupabaseAuth()">Supabase ile Giriş Yap</button>
-    <button type="button" class="ok" onclick="closeAuthModal()">Haritada Devam Et</button>
-    <div id="auth-msg" class="nt pu" style="font-size:.74rem">Uyarı ve bulut notu gönderme yetkisi yalnızca <b>kab2416076@gmail.com</b> hesabındadır.</div>
-  </div>
-</div>
-
-<header class="hd">
-  <div class="brand">
-    <div class="logo"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg></div>
-    <div style="min-width:0">
-      <div class="ttl">DepremVar Lite</div>
-      <div class="sub" id="user-sub">Harita Açık • İzleyici</div>
-    </div>
-  </div>
-  <div class="pill" id="bg-pill" onclick="openAuthModal()"><i id="bg-dot"></i><span id="stx">Giriş</span></div>
-</header>
-
-<nav class="tabs">
-  <button class="tab on" data-t="t1" onclick="showTab('t1')"><svg class="ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Harita</button>
-  <button class="tab" data-t="t2" onclick="showTab('t2')"><svg class="ico-lg" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M5 21h14"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="19.78" y1="4.22" x2="18.36" y2="5.64"/></svg>Uyarı &amp; Bulut</button>
-  <button class="tab" data-t="t3" onclick="showTab('t3')"><svg class="ico-lg" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>P-S &amp; Risk</button>
-  <button class="tab" data-t="t4" onclick="showTab('t4')"><svg class="ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Hesap &amp; Ayar</button>
-</nav>
-
-<main>
-<section id="t1" class="sec on">
-  <div class="kpis">
-    <div class="kpi"><div class="kl">Kayıt Sayısı</div><div class="kn" id="kc">0</div><div class="kt" id="ks">Yükleniyor...</div></div>
-    <div class="kpi r"><div class="kl">En Büyük</div><div class="kn" id="kmx" style="color:var(--rd)">-</div><div class="kt" id="kmp">-</div></div>
-    <div class="kpi y"><div class="kl">En Yakın Kayıt</div><div class="kn" id="knr" style="color:var(--ye)">-</div><div class="kt" id="knrp">-</div></div>
-    <div class="kpi g"><div class="kl">Referans Nokta</div><div class="kn" id="kr" style="color:var(--gr);font-size:1.05rem">Bandırma</div><div class="kt" id="krd">Seçili deprem: -</div></div>
-  </div>
-
-  <div class="split">
-    <div class="card"><div class="ch">
-      <span>Esri Sokak &amp; Bölge Haritası</span>
-      <div class="map-tools">
-        <button type="button" onclick="focusRefMap()">Konum</button>
-        <button type="button" onclick="resetMapView()">TR</button>
+        <button id="logoutHeaderBtn" class="btn" type="button">Çıkış</button>
       </div>
-    </div><div id="map"></div><div id="mi">Esri World Street Map • Noktalara tıklayarak deprem detayını inceleyebilirsiniz.</div></div>
-    <div class="card"><div class="ch"><span>Son Deprem Kayıtları</span><span id="lc" style="color:var(--cy);font-size:.78rem">0 kayıt</span></div><div class="list" id="ql"></div></div>
-  </div>
+    </header>
 
-  <div class="alert-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-      <div>
-        <div style="font-weight:800;font-size:.88rem;color:var(--cy);display:flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Aktif İzleme &amp; Yönetici Uyarı Dinleyici</div>
-        <div id="warn-sub" style="font-size:.74rem;color:var(--dm);margin-top:2px">Kapalı • Açıldığında yeni depremleri ve yetkili yönetici uyarılarını dinler.</div>
+    <div id="alertBanner" class="banner" role="alert">
+      <span id="alertBannerText">Yeni deprem uyarısı</span>
+      <div style="display:flex; gap:6px;">
+        <button id="stopAlarmBtn" class="btn danger" type="button">Durdur</button>
       </div>
-      <label class="sw"><input type="checkbox" id="sw-main" onchange="toggleBgAlert(this.checked)"><span class="sl"></span></label>
     </div>
-    <div class="g2" style="margin-top:10px">
-      <div class="fg">
-        <label>Uyarı Büyüklük Eşiği</label>
-        <select id="al-mag" onchange="save()">
-          <option value="2.5">2.5+ (Hassas)</option>
-          <option value="3.0">3.0+ (Düşük-Orta)</option>
-          <option value="3.5" selected>3.5+ (Orta)</option>
-          <option value="4.0">4.0+ (Hissedilir)</option>
-          <option value="4.5">4.5+ (Güçlü)</option>
-          <option value="5.0">5.0+ (Yüksek)</option>
+
+    <!-- GİRİŞ / KAYIT EKRANI -->
+    <section id="authPanel" class="panel entry-gate" aria-label="Giriş ve Kayıt">
+      <div class="brand">
+        <svg width="42" height="42" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#182030" stroke="#243047" />
+          <path d="M5 19H11L13.5 11L17.5 26L21.5 14L24.5 19H31" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <div class="brand-title" style="font-size:1.25rem;">DepremVar Lite</div>
+          <div class="brand-sub">Hesabınızla Giriş Yapın veya Kayıt Olun</div>
+        </div>
+      </div>
+
+      <div class="auth-switch">
+        <button id="modeLoginBtn" class="tab-btn active" type="button">Giriş Yap</button>
+        <button id="modeSignupBtn" class="tab-btn" type="button">Kayıt Ol</button>
+      </div>
+
+      <div id="usernameFieldWrap" class="hidden">
+        <input id="authUsername" type="text" placeholder="Kullanıcı adı" autocomplete="username" />
+      </div>
+      <input id="authEmail" type="email" placeholder="E-posta adresi" autocomplete="email" />
+      <input id="authPassword" type="password" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password" />
+
+      <div id="authMessage" class="auth-msg"></div>
+
+      <button id="authSubmitBtn" class="btn primary" type="button">Giriş Yap</button>
+      <div class="brand-sub" style="text-align:center;">Bildirim ve mesafe bazlı alarm sistemi tüm kullanıcılar için aktiftir.</div>
+    </section>
+
+    <!-- AYARLAR PANELİ -->
+    <section id="settingsPanel" class="panel hidden" aria-label="Ayarlar">
+      <div class="panel-row">
+        <div class="label-group"><span>Ayarlar &amp; Alarm Kuralları</span></div>
+        <span class="badge">Bildirim Herkese Açık (Zorunlu)</span>
+      </div>
+
+      <div class="panel-row">
+        <span id="locationStatusText" class="meta">Konum: Alınıyor...</span>
+        <button id="getLocationBtn" class="btn" type="button">Konumumu Güncelle</button>
+      </div>
+
+      <div class="rules-grid">
+        <div class="rule-item"><strong>3.0 – 3.9</strong><br/>0 – 50 km: Normal bildirim</div>
+        <div class="rule-item"><strong>4.0 – 4.9</strong><br/>0 – 150 km: Sesli bildirim</div>
+        <div class="rule-item"><strong>5.0 – 5.9</strong><br/>0 – 250 km: Yüksek sesli alarm</div>
+        <div class="rule-item"><strong>6.0+</strong><br/>0 – 500 km: Acil durum alarmı</div>
+      </div>
+
+      <div class="panel-row">
+        <span class="label-group">Haritada ve Listede Minimum Büyüklük</span>
+        <span id="settingsMagLabel" class="mag-value">0.5+</span>
+      </div>
+
+      <div class="mag-presets" id="presets">
+        <button class="mag-chip" type="button" data-mag="0.0">0.0+</button>
+        <button class="mag-chip" type="button" data-mag="0.5">0.5+</button>
+        <button class="mag-chip" type="button" data-mag="1.0">1.0+</button>
+        <button class="mag-chip" type="button" data-mag="2.0">2.0+</button>
+        <button class="mag-chip" type="button" data-mag="3.0">3.0+</button>
+      </div>
+
+      <div class="slider-wrap">
+        <input id="minMagSlider" type="range" min="0.0" max="7.0" step="0.1" value="0.5" />
+      </div>
+
+      <div class="status-bar">
+        <span id="countText">Son 24 saat: -- kayıt</span>
+        <span id="lastSyncText">Son güncelleme: --:--</span>
+      </div>
+    </section>
+
+    <!-- YÖNETİCİ PANELİ -->
+    <section id="adminPanel" class="panel hidden" aria-label="Yönetici Paneli">
+      <div class="panel-row">
+        <div class="label-group"><span>Yönetici Yayın Merkezi</span></div>
+        <span class="badge admin">kab2416076@gmail.com</span>
+      </div>
+
+      <input id="adminTitle" type="text" placeholder="Başlık (ör: Acil Deprem Uyarısı)" />
+      <textarea id="adminMessage" rows="3" placeholder="Herkese gönderilecek bildirim veya alarm mesajı..."></textarea>
+
+      <div class="panel-row">
+        <select id="adminLevel" style="max-width:260px;">
+          <option value="normal">Normal Bildirim</option>
+          <option value="voice">Sesli Bildirim</option>
+          <option value="high">Yüksek Sesli Alarm</option>
+          <option value="emergency">Acil Durum Alarmı</option>
         </select>
+        <button id="sendBroadcastBtn" class="btn danger" type="button">Herkese Gönder</button>
       </div>
-      <div class="fg">
-        <label>Etki Alanı Mesafesi</label>
-        <select id="al-dist" onchange="save()">
-          <option value="100">100 km Çevresi</option>
-          <option value="250" selected>250 km Çevresi</option>
-          <option value="500">500 km Çevresi</option>
-          <option value="9999">Tüm Bölge</option>
-        </select>
-      </div>
-    </div>
-  </div>
 
-  <div class="card"><div class="cb" style="padding:10px"><div class="fil">
-    <input id="se" class="w" placeholder="İl, ilçe veya bölge ara..." oninput="applyF()">
-    <select id="rg" onchange="applyF()"><option value="all">Tüm Bölge</option><option value="marmara">Marmara &amp; KAF</option><option value="ege">Ege Graben</option><option value="dogu">Doğu Anadolu</option></select>
-    <select id="mg" onchange="applyF()"><option value="0">Tüm Büyüklükler</option><option value="2.5">2.5+</option><option value="3.5">3.5+</option><option value="4.5">4.5+</option></select>
-    <button class="pr ico-btn" onclick="loadData(true)">Güncelle</button>
-    <button class="ico-btn" onclick="dlCsv()">CSV</button>
-  </div></div></div>
+      <div id="adminStatus" class="auth-msg"></div>
+    </section>
 
-  <div class="card"><div class="ch"><span>Seçili Deprem Detayı</span><button style="min-height:30px;padding:4px 10px;font-size:.75rem" onclick="toRisk()">Model Hesabına Gönder</button></div>
-  <div class="cb"><div id="dt" style="font-weight:700;font-size:.9rem">Henüz deprem seçilmedi</div>
-  <div class="kv"><div><span>Büyüklük</span><b id="d1">-</b></div><div><span>Derinlik</span><b id="d2">-</b></div><div><span>Referans Uzaklık</span><b id="d3">-</b></div><div><span>Teorik S - P Farkı</span><b id="d4">-</b></div><div><span>Sismik Enerji</span><b id="d5">-</b></div><div><span>Odak Tipi</span><b id="d6">-</b></div></div></div></div>
-</section>
-
-<section id="t2" class="sec">
-  <div class="two">
-    <div class="card">
-      <div class="ch"><span>Supabase Bulut Not &amp; Yönetici Uyarı Merkezi</span><span class="badge" id="sb-badge">İzleyici</span></div>
-      <div class="cb">
-        <div class="st" style="padding-top:0">
-          <div><b>Otomatik Periyodik Kontrol</b><span>Yeni depremleri ve yönetici uyarılarını dinler</span></div>
-          <label class="sw"><input type="checkbox" id="sw-tab2" onchange="toggleBgAlert(this.checked)"><span class="sl"></span></label>
-        </div>
-        <div class="nt pu" id="admin-box">Yalnızca <b>kab2416076@gmail.com</b> yönetici hesabı not ve acil uyarı gönderebilir.</div>
-        <div class="fg">
-          <label>Supabase Duyuru Notu (cloud_notes)</label>
-          <textarea id="sb-note-input" rows="2" placeholder="Yönetici duyuru notu..."></textarea>
-        </div>
-        <div class="g2">
-          <button class="ok ico-btn" id="btn-sb-note" onclick="saveSupabaseNote()">Notu Kaydet</button>
-          <button class="pr ico-btn" id="btn-sb-alert" onclick="pushSupabaseAlert()">Yönetici Uyarısı Gönder</button>
-        </div>
-        <div class="nt" id="sb-note-view">Supabase Notu: Yükleniyor...</div>
-        <div class="logs" id="sb-notes-history"></div>
-        <div class="g2">
-          <button class="pr ico-btn" onclick="testBgNotification()">Yerel Test</button>
-          <button class="dg ico-btn" onclick="stopAlarm()">Alarmı Sustur</button>
+    <!-- UYDU HARİTASI PANELİ -->
+    <section id="mapSection" class="panel hidden" aria-label="Uydu Haritası">
+      <div class="panel-row">
+        <div class="label-group"><span>Uydu Haritası (Açık Kaynaklar • Son 24 Saat)</span></div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="badge" id="sourceSummaryBadge">Kaynaklar yükleniyor...</span>
+          <span class="badge" id="activeFilterBadge">Min 0.5+</span>
+          <button id="zoomInBtn" class="btn" type="button">+</button>
+          <button id="zoomOutBtn" class="btn" type="button">-</button>
+          <button id="focusTrBtn" class="btn" type="button">Türkiye</button>
+          <button id="refreshBtn" class="btn" type="button">Yenile</button>
         </div>
       </div>
-    </div>
 
-    <div class="card"><div class="ch"><span>Canlı İvmeölçer Sismografı</span><span id="sb" style="font-size:.74rem;color:var(--dm)">Beklemede</span></div>
-    <div class="cb"><canvas id="wc"></canvas>
-      <div class="mt"><div><span>Net İvme</span><b id="va">0.00 m/s²</b></div><div><span>Mercalli</span><b id="vm">I (Hafif)</b></div><div><span>Durum</span><b id="vs">KAPALI</b></div></div>
-      <div class="nt" id="sn">Sensörü bağlayınca yerçekimi filtrelenir; yalnızca cihaz hareketi ölçülür.</div>
-      <div class="g2"><button class="ok" id="bs" onclick="toggleSensor()">Sensörü Bağla</button><button class="dg" id="bt" onclick="startTest()">Sarsıntı Testi</button></div>
-    </div></div>
-  </div>
+      <canvas id="satCanvas" width="820" height="390"></canvas>
 
-  <div class="two">
-    <div class="card"><div class="ch"><span>Afet Çantası &amp; Acil İletişim</span><span id="cp" style="font-size:.75rem;color:var(--cy)">0/5</span></div>
-    <div class="cb">
-      <div id="cl" style="display:flex;flex-direction:column;gap:8px"></div>
-      <div class="g2" style="margin-top:4px">
-        <button class="ok" onclick="sendSafetyStatus('GÜVENDEYİM')">Güvendeyim Bildir</button>
-        <button class="dg" onclick="sendSafetyStatus('YARDIM GEREKLİ')">Yardım İste</button>
+      <div id="selectedInfo" class="selected-info">
+        <span>Uydu haritasını sürükleyip yakınlaştırabilir veya bir depreme dokunarak detayını görebilirsin.</span>
       </div>
-      <div class="g2">
-        <input type="text" id="ec-name" placeholder="Yakın adı (örn: Anne)">
-        <input type="tel" id="ec-phone" placeholder="Telefon (05xx...)">
-      </div>
-      <button class="pr" onclick="addEmergencyContact()">Acil Kişi Kaydet</button>
-      <div id="ec-list" style="display:flex;flex-direction:column;gap:6px"></div>
-    </div></div>
+    </section>
 
-    <div class="card"><div class="ch"><span>Olay Günlüğü</span><button style="min-height:28px;padding:3px 9px;font-size:.72rem" onclick="logs=[];rlog()">Temizle</button></div><div class="cb"><div class="logs" id="lg"></div></div></div>
+    <!-- DEPREM LİSTESİ -->
+    <main id="quakeList" class="list hidden"></main>
   </div>
-</section>
 
-<section id="t3" class="sec">
-  <div class="two">
-    <div class="card"><div class="ch"><span>Teorik S-P Farkı &amp; PGA Modeli</span></div>
-    <div class="cb"><div class="g2">
-      <div class="fg"><label>Mesafe (km)</label><input type="number" id="iD" value="65" min="1" max="1500" oninput="risk()"></div>
-      <div class="fg"><label>Büyüklük (Mw)</label><input type="number" id="iM" value="5.8" step="0.1" min="1" max="9.5" oninput="risk()"></div>
-      <div class="fg"><label>Zemin</label><select id="iS" onchange="risk()"><option value="1">ZA/ZB - Kaya</option><option value="1.35" selected>ZC - Sıkı Kum</option><option value="1.75">ZD/ZE - Alüvyon</option></select></div>
-      <div class="fg"><label>Bina</label><select id="iB" onchange="risk()"><option value="0.8">2018 Sonrası</option><option value="1.15" selected>2000-2018</option><option value="1.6">1999 Öncesi</option></select></div>
-    </div>
-    <div class="res"><div><span>Teorik S - P Farkı</span><b id="oT">-</b></div><div><span>Model PGA &amp; Etki</span><b id="oR">-</b></div></div></div></div>
-    <div class="card"><div class="ch"><span>Büyüklük Dağılımı</span></div><div class="cb"><div id="db" style="display:flex;flex-direction:column;gap:10px"></div></div></div>
-  </div>
-  <div class="card"><div class="ch"><span>Uzaklığa Göre Teorik S-P Farkı</span></div><div class="cb"><div class="tw"><table><thead><tr><th>Mesafe</th><th>Teorik P</th><th>Teorik S</th><th>Teorik S - P</th></tr></thead><tbody id="pt"></tbody></table></div></div></div>
-  <div class="card"><div class="ch"><span>Türkiye Ana Fay Hatları</span></div><div class="cb"><div class="fc" id="fc"></div></div></div>
-</section>
+  <script>
+    const ADMIN_EMAIL = "kab2416076@gmail.com";
+    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const STORAGE_MIN_MAG = "depremvar_sat_min_mag_v1";
+    const STORAGE_SEEN_IDS = "depremvar_sat_seen_ids_v1";
+    const STORAGE_ACCOUNTS = "depremvar_lite_accounts";
+    const STORAGE_SESSION = "depremvar_lite_session";
+    const STORAGE_BROADCASTS = "depremvar_lite_broadcasts";
 
-<section id="t4" class="sec">
-  <div class="two">
-    <div class="card"><div class="ch"><span>Hesap, İzinler &amp; Ayarlar</span><button style="min-height:30px;padding:4px 10px;font-size:.75rem" onclick="openAuthModal()">Giriş / Hesap</button></div><div class="cb">
-      <div class="nt pu" id="acc-card-info">Aktif Hesap: İzleyici Modu</div>
-      <div class="g2">
-        <button onclick="openAuthModal()">Giriş / Kayıt Ekranı</button>
-        <button class="dg" onclick="signOutSupabase()">Çıkış Yap</button>
-      </div>
-      <div class="st"><div><b>Yönetici Yetkisi</b><span>Yalnızca kab2416076@gmail.com</span></div><span class="badge" id="p-admin">Yetkisiz</span></div>
-      <div class="st"><div><b>Bildirim İzni</b><span>Yerel uyarılar için</span></div><span class="badge" id="p-notif">Kontrol...</span></div>
-      <div class="st"><div><b>Konum İzni</b><span>En yakın şehir için</span></div><span class="badge" id="p-geo">Kontrol...</span></div>
-      <div class="st"><div><b>Referans Konum</b><span>Uzaklık hesabı</span></div><select id="rc" onchange="save();setRef()" style="max-width:150px"></select></div>
-      <div class="st"><div><b>İvme Eşiği (m/s²)</b><span>Sensör eşiği</span></div><select id="th" onchange="save()" style="max-width:150px"><option value="3.5">3.5</option><option value="6">6</option><option value="8" selected>8</option><option value="12">12</option></select></div>
-      <div class="st"><div><b>Sesli Düdük (3.2 kHz)</b><span>Alarm sesi</span></div><input type="checkbox" id="sd" checked onchange="save()" style="width:20px;height:20px;min-height:20px;accent-color:var(--cy)"></div>
-      <div class="g2"><button onclick="resetSet()">Varsayılana Dön</button><button class="pr" onclick="loadData(true)">Verileri Yenile</button></div>
-    </div></div>
-    <div class="card"><div class="ch"><span>Sistem Bilgisi</span></div><div class="cb" style="font-size:.8rem;color:var(--dm);line-height:1.5">
-      <p><b style="color:var(--tx)">Yönetici E-posta:</b> <code style="color:var(--cy)">kab2416076@gmail.com</code></p>
-      <p><b style="color:var(--tx)">Harita Karosu:</b> Esri World Street Map</p>
-      <p><b style="color:var(--tx)">Deprem Verisi:</b> USGS GeoJSON</p>
-    </div></div>
-  </div>
-</section>
-</main>
+    // Esri World Imagery uydu karo sunucusu
+    const SATELLITE_TILE_URL = (z, x, y) =>
+      `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
 
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-const ADMIN_EMAIL = 'kab2416076@gmail.com';
-const SUPABASE_URL = 'https://rzxfctpdtakotdduqdsg.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_nlqzSW3pf6UKqB8F3G4Dow_k2w1f7Mp';
+    const appHeader = document.getElementById("appHeader");
+    const authPanel = document.getElementById("authPanel");
+    const settingsPanel = document.getElementById("settingsPanel");
+    const adminPanel = document.getElementById("adminPanel");
+    const mapSection = document.getElementById("mapSection");
+    const quakeListEl = document.getElementById("quakeList");
 
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const hm=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-const mc=m=>m>=4.5?'#ef4444':m>=3.5?'#f97316':m>=2.5?'#f59e0b':'#10b981';
-const hav=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))};
+    const tabMain = document.getElementById("tabMain");
+    const tabSettings = document.getElementById("tabSettings");
+    const tabAdmin = document.getElementById("tabAdmin");
+    const logoutHeaderBtn = document.getElementById("logoutHeaderBtn");
+    const userStatusSub = document.getElementById("userStatusSub");
 
-const CACHE_KEY='depremvar_lite_cache_v1';
-const SET_KEY='depremvar_lite_settings_v1';
-const CONTACTS_KEY='depremvar_lite_contacts_v1';
-const SB_SESSION_KEY='depremvar_lite_sb_session_v1';
+    const modeLoginBtn = document.getElementById("modeLoginBtn");
+    const modeSignupBtn = document.getElementById("modeSignupBtn");
+    const usernameFieldWrap = document.getElementById("usernameFieldWrap");
+    const authUsername = document.getElementById("authUsername");
+    const authEmail = document.getElementById("authEmail");
+    const authPassword = document.getElementById("authPassword");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const authMessage = document.getElementById("authMessage");
 
-const FAULTS=[
-{n:'Kuzey Anadolu Fay Zonu (KAF)',len:1200,r:'Çok Yüksek',t:'Sağ yanal',z:'Saros - Marmara - Düzce - Erzincan - Karlıova',p:[[[40.55,26.7],[40.8,27.6],[40.85,28.4],[40.8,29.2],[40.75,29.9],[40.7,30.4],[40.8,31.2],[40.8,32.2],[41,34],[40.6,36.9],[39.75,39.5],[39.3,41]]]},
-{n:'Doğu Anadolu Fay Zonu (DAF)',len:580,r:'Çok Yüksek',t:'Sol yanal',z:'Hatay - Kahramanmaraş - Malatya - Elazığ - Bingöl',p:[[[39.3,41],[38.9,40.5],[38.7,39.5],[38.4,38.9],[38,38],[37.5,37.3],[37.2,36.9],[36.6,36.4],[36.2,36.2]]]},
-{n:'Batı Anadolu Graben Sistemi',len:450,r:'Yüksek',t:'Normal faylar',z:'Edremit - Gediz - Büyük Menderes - Gökova',p:[[[38.65,27.3],[38.6,28.3],[38.6,29.3]],[[37.85,27.2],[37.8,28.2],[37.75,29.2]]]}
-];
-const CITIES=[['Bandırma',40.352,27.976],['Balıkesir Merkez',39.648,27.882],['Bursa',40.188,29.061],['Çanakkale',40.155,26.414],['İstanbul',41.008,28.978],['İzmir',38.423,27.142],['Malatya',38.355,38.309],['Elazığ',38.681,39.226],['Kahramanmaraş',37.575,36.937],['Hatay',36.202,36.161],['Ankara',39.933,32.859],['Erzincan',39.75,39.5]];
+    const locationStatusText = document.getElementById("locationStatusText");
+    const getLocationBtn = document.getElementById("getLocationBtn");
+    const minMagSlider = document.getElementById("minMagSlider");
+    const settingsMagLabel = document.getElementById("settingsMagLabel");
+    const activeFilterBadge = document.getElementById("activeFilterBadge");
+    const sourceSummaryBadge = document.getElementById("sourceSummaryBadge");
+    const presetsContainer = document.getElementById("presets");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const focusTrBtn = document.getElementById("focusTrBtn");
+    const selectedInfoEl = document.getElementById("selectedInfo");
+    const countText = document.getElementById("countText");
+    const lastSyncText = document.getElementById("lastSyncText");
 
-const FALLBACK_DEMO=[
- {id:'demo_1',place:'Bandırma Körfezi / Balıkesir',mag:3.4,depth:9.2,lat:40.34,lon:27.92,time:Date.now()-36e5,src:'Yerel'},
- {id:'demo_2',place:'Kuşadası Körfezi / Ege',mag:4.1,depth:12.5,lat:37.82,lon:27.05,time:Date.now()-108e5,src:'Yerel'},
- {id:'demo_3',place:'Yeşilyurt / Malatya',mag:3.7,depth:7.4,lat:38.28,lon:38.12,time:Date.now()-216e5,src:'Yerel'}
-];
+    const canvas = document.getElementById("satCanvas");
+    const ctx = canvas.getContext("2d");
 
-let all=[],fq=[],sel=null,ref={name:CITIES[0][0],lat:CITIES[0][1],lon:CITIES[0][2]},thr=8,snd=true,logs=[],M=null,LY=null,tileErrCount=0;
-let sOn=false,alarm=false,testing=false,armT=0,coolT=0,hits=[],lock=null,beepT=null,ctx=null,osc=null,gn=null,grav=null,acc=0;
-let bgAlert=false,bgTimer=null,alertedIds=new Set(),firstBoot=true,lastAlertId=0;
-let permState={notif:'unknown',geo:'unknown',mot:'unknown'},contacts=[];
-let authMode='login',sbSession=null;
-const ARM=5000,smp=new Array(100).fill(0);
+    const alertBanner = document.getElementById("alertBanner");
+    const alertBannerText = document.getElementById("alertBannerText");
+    const stopAlarmBtn = document.getElementById("stopAlarmBtn");
 
-function getNativeBridge(){
- if(window.AndroidAPI && typeof window.AndroidAPI.showNotification==='function')return window.AndroidAPI;
- if(window.AndroidBridge && typeof window.AndroidBridge.showNotification==='function')return window.AndroidBridge;
- return null;
-}
-function hasNativeBridge(){return !!getNativeBridge()}
-function fetchTimeout(url,opts={},ms=8000){
- const ctrl=new AbortController();
- const t=setTimeout(()=>ctrl.abort(),ms);
- return fetch(url,{...opts,signal:ctrl.signal}).finally(()=>clearTimeout(t));
-}
-function currentEmail(){return ((sbSession&&sbSession.user&&sbSession.user.email)||'').trim().toLowerCase()}
-function isAdmin(){return currentEmail()===ADMIN_EMAIL.toLowerCase()}
+    const adminTitle = document.getElementById("adminTitle");
+    const adminMessage = document.getElementById("adminMessage");
+    const adminLevel = document.getElementById("adminLevel");
+    const sendBroadcastBtn = document.getElementById("sendBroadcastBtn");
+    const adminStatus = document.getElementById("adminStatus");
 
-function sbHeaders(write=false){
- const token=(sbSession&&sbSession.access_token)||SUPABASE_KEY;
- const h={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+token};
- if(write){h['Content-Type']='application/json';h['Prefer']='return=representation'}
- return h;
-}
-async function sbSelect(table,query=''){
- const res=await fetchTimeout(`${SUPABASE_URL}/rest/v1/${table}${query}`,{headers:sbHeaders(false)},7000);
- if(!res.ok)throw new Error('HTTP '+res.status);
- return res.json();
-}
-async function sbInsert(table,payload){
- const res=await fetchTimeout(`${SUPABASE_URL}/rest/v1/${table}`,{method:'POST',headers:sbHeaders(true),body:JSON.stringify(payload)},7000);
- if(!res.ok){
-  const t=await res.text().catch(()=>'');
-  throw new Error('HTTP '+res.status+' '+(t||'Yetkisiz işlem'));
- }
- return res.json();
-}
+    let authMode = "login";
+    let currentUser = null;
+    let userLocation = null;
+    let allQuakes = [];
+    let minMag = loadMinMag();
+    let seenIds = loadSeenIds();
+    let selectedId = null;
+    let firstLoadDone = false;
+    let audioCtx = null;
+    let alarmTimer = null;
 
-function setAuthMode(mode){
- authMode=mode;
- $('mode-login').classList.toggle('on',mode==='login');
- $('mode-reg').classList.toggle('on',mode==='register');
- $('auth-submit-btn').innerText=mode==='login'?'Supabase ile Giriş Yap':'Supabase ile Kayıt Ol';
-}
-function openAuthModal(){$('auth-gate').classList.add('open')}
-function closeAuthModal(){$('auth-gate').classList.remove('open');updateUserUI()}
-function setAuthMsg(html,cls='pu'){const el=$('auth-msg');el.className='nt '+cls;el.innerHTML=html}
+    // Uydu haritası durumu (Türkiye odaklı başlar, sürüklenip yakınlaştırılabilir)
+    let viewState = {
+      centerLon: 35.0,
+      centerLat: 39.0,
+      zoom: 5,
+      dragging: false,
+      dragMoved: false,
+      lastX: 0,
+      lastY: 0,
+      drawnPoints: []
+    };
 
-function updateUserUI(){
- const em=currentEmail();
- const adm=isAdmin();
- if(em){
-  $('user-sub').innerText=`${em}${adm?' (YÖNETİCİ)':' (Üye)'}`;
-  $('stx').innerText=adm?'Yönetici':'Üye';
-  $('bg-pill').className='pill '+(adm?'admin':'bg-on');
-  $('acc-card-info').innerHTML=`Aktif Hesap: <b>${esc(em)}</b> • Yetki: <b>${adm?'Yönetici (Uyarı/Not Açık)':'İzleyici'}</b>`;
- }else{
-  $('user-sub').innerText='Harita Açık • İzleyici';
-  $('stx').innerText='Giriş';
-  $('bg-pill').className='pill';
-  $('acc-card-info').innerHTML='Aktif Hesap: <b>İzleyici Modu</b>';
- }
- setBadge('p-admin',adm,adm?'Yönetici':'Yetkisiz');
- setBadge('sb-badge',adm,adm?'Yönetici':'İzleyici');
- $('btn-sb-note').disabled=!adm;
- $('btn-sb-alert').disabled=!adm;
- $('admin-box').className='nt '+(adm?'':'pu');
- $('admin-box').innerHTML=adm
-  ? `Yönetici doğrulandı: <b>${esc(em)}</b>. Bulut notu ve acil uyarı gönderebilirsin.`
-  : `Uyarı ve not gönderme yalnızca <b>${ADMIN_EMAIL}</b> hesabına açıktır.`;
-}
+    const tileCache = new Map();
 
-async function submitSupabaseAuth(){
- const email=($('auth-email').value||'').trim().toLowerCase();
- const password=($('auth-pass').value||'').trim();
- if(!email||!password||password.length<6){
-  setAuthMsg('Geçerli bir e-posta ve en az 6 karakter şifre girin.','bad');
-  return;
- }
- const endpoint=authMode==='register'
-  ? `${SUPABASE_URL}/auth/v1/signup`
-  : `${SUPABASE_URL}/auth/v1/token?grant_type=password`;
- try{
-  const res=await fetchTimeout(endpoint,{
-   method:'POST',
-   headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
-   body:JSON.stringify({email,password})
-  },9000);
-  const data=await res.json();
-  if(!res.ok){
-   const msg=data.error_description||data.msg||data.error||'Giriş başarısız (şifre hatalı olabilir).';
-   setAuthMsg(esc(msg),'bad');
-   return;
-  }
-  if(data.access_token){
-   sbSession={access_token:data.access_token,refresh_token:data.refresh_token,user:data.user||{email}};
-   try{localStorage.setItem(SB_SESSION_KEY,JSON.stringify(sbSession))}catch(e){}
-   closeAuthModal();
-   addLog(`Giriş başarılı: ${currentEmail()}`);
-   loadSupabaseNotes();
-  }else{
-   setAuthMsg('Kayıt oluşturuldu! Giriş Yap sekmesinden giriş yapabilirsiniz.','wn');
-  }
- }catch(e){
-  setAuthMsg('Bağlantı/erişim hatası: '+(e?.message||e),'bad');
- }
-}
-function restoreSession(){
- try{
-  const raw=JSON.parse(localStorage.getItem(SB_SESSION_KEY)||'null');
-  if(raw&&raw.access_token&&raw.user)sbSession=raw;
- }catch(e){}
- updateUserUI();
-}
-function signOutSupabase(){
- sbSession=null;
- try{localStorage.removeItem(SB_SESSION_KEY)}catch(e){}
- updateUserUI();
- addLog('Oturum kapatıldı.');
-}
+    function getSatelliteTile(z, x, y) {
+      const maxTile = 1 << z;
+      const wrappedX = ((x % maxTile) + maxTile) % maxTile;
+      if (y < 0 || y >= maxTile) return null;
+      const key = `${z}/${wrappedX}/${y}`;
+      if (tileCache.has(key)) return tileCache.get(key);
 
-async function loadSupabaseNotes(){
- try{
-  const rows=await sbSelect('cloud_notes','?select=id,message,author,created_at&order=id.desc&limit=8');
-  if(!rows.length){
-   $('sb-note-view').innerText='Supabase Notu: Henüz kayıt yok.';
-   $('sb-notes-history').innerHTML='<div class="le"><span>Henüz bulut notu yok.</span><span>-</span></div>';
-   return;
-  }
-  const latest=rows[0];
-  $('sb-note-view').innerHTML=`<b>Son Bulut Notu:</b> ${esc(latest.message)} <span style="color:var(--dm);font-size:.7rem">(${esc(latest.author||'Yönetici')} • ${hm(Date.parse(latest.created_at)||Date.now())})</span>`;
-  $('sb-notes-history').innerHTML=rows.map(r=>`<div class="le"><span>${esc(r.message)}</span><span>${hm(Date.parse(r.created_at)||Date.now())}</span></div>`).join('');
- }catch(e){
-  $('sb-note-view').innerText='Supabase Notu: Erişim veya bağlantı bekleniyor.';
- }
-}
-async function saveSupabaseNote(){
- if(!isAdmin()){
-  addLog(`ENGEL: Yalnızca ${ADMIN_EMAIL} not ekleyebilir.`);
-  openAuthModal();
-  setAuthMsg(`Bu işlem için <b>${ADMIN_EMAIL}</b> hesabıyla giriş yapmalısın.`,'bad');
-  return;
- }
- const txt=($('sb-note-input').value||'').trim();
- if(!txt){addLog('Not metni boş olamaz.');return}
- try{
-  await sbInsert('cloud_notes',{message:txt,author:currentEmail()});
-  $('sb-note-input').value='';
-  addLog('Not Supabase buluta kaydedildi.');
-  await loadSupabaseNotes();
- }catch(e){
-  addLog('Supabase kayıt reddedildi: '+(e?.message||e));
- }
-}
-async function pushSupabaseAlert(){
- if(!isAdmin()){
-  addLog(`ENGEL: Yalnızca ${ADMIN_EMAIL} uyarı gönderebilir.`);
-  openAuthModal();
-  setAuthMsg(`Uyarı göndermek için <b>${ADMIN_EMAIL}</b> hesabıyla giriş yapmalısın.`,'bad');
-  return;
- }
- const msg=`${ref.name} bölgesinden yetkili acil sismik uyarı yayınlandı!`;
- try{
-  await sbInsert('live_alerts',{city:ref.name,message:msg,sender:currentEmail()});
-  addLog('Yönetici uyarısı Supabase live_alerts tablosuna gönderildi.');
-  trigger('YÖNETİCİ',msg);
- }catch(e){
-  addLog('Supabase uyarı reddedildi: '+(e?.message||e));
- }
-}
-async function pollSupabaseAlerts(){
- try{
-  const rows=await sbSelect('live_alerts','?select=id,city,message,sender,created_at&order=id.desc&limit=1');
-  if(!rows.length)return;
-  const top=rows[0];
-  if(!lastAlertId){lastAlertId=top.id;return}
-  if(top.id>lastAlertId){
-   lastAlertId=top.id;
-   if(String(top.sender||'').toLowerCase()!==ADMIN_EMAIL.toLowerCase())return;
-   const txt=`[YÖNETİCİ UYARI] ${top.message}`;
-   sendSystemNotification('DepremVar Lite Acil Uyarı',txt);
-   trigger('YÖNETİCİ',txt);
-  }
- }catch(e){}
-}
+      const entry = { img: new Image(), loaded: false, error: false };
+      entry.img.crossOrigin = "anonymous";
+      entry.img.onload = () => {
+        entry.loaded = true;
+        drawSatelliteMap();
+      };
+      entry.img.onerror = () => {
+        entry.error = true;
+      };
+      entry.img.src = SATELLITE_TILE_URL(z, wrappedX, y);
+      tileCache.set(key, entry);
+      return entry;
+    }
 
-function addLog(msg){logs.unshift({t:Date.now(),m:msg});if(logs.length>60)logs.length=60;rlog()}
-function rlog(){const el=$('lg');if(!el)return;el.innerHTML=logs.length?logs.map(x=>`<div class="le"><span>${esc(x.m)}</span><span>${hm(x.t)}</span></div>`).join(''):'<div class="le"><span>Henüz kayıt yok.</span><span>-</span></div>'}
-function showTab(id){
- document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
- document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id===id));
- if(id==='t1'&&M)setTimeout(()=>M.invalidateSize(),120);
- if(id==='t2'){drawW();loadSupabaseNotes()}
-}
-function sendSystemNotification(title,body){
- const bridge=getNativeBridge();
- if(bridge){try{bridge.showNotification(title,body)}catch(e){}}
- if('Notification' in window && Notification.permission==='granted'){try{new Notification(title,{body})}catch(e){}}
-}
-function startBeep(){
- if(!snd||beepT)return;
- try{
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(!ctx)ctx=new AC();
-  if(ctx.state==='suspended')ctx.resume();
-  osc=ctx.createOscillator();gn=ctx.createGain();
-  osc.type='sawtooth';osc.frequency.value=3200;gn.gain.value=0.12;
-  osc.connect(gn);gn.connect(ctx.destination);osc.start();
-  beepT=setInterval(()=>{if(gn)gn.gain.value=gn.gain.value>0.02?0.01:0.14},350);
- }catch(e){}
-}
-function stopBeep(){clearInterval(beepT);beepT=null;try{if(osc){osc.stop();osc.disconnect();osc=null}if(gn){gn.disconnect();gn=null}}catch(e){}}
-function trigger(tag,msg){
- alarm=true;$('sos').classList.add('on');$('sos-txt').innerText=`[${tag}] ${msg}`;
- if(navigator.vibrate){try{navigator.vibrate([400,200,400])}catch(e){}}
- startBeep();addLog(`${tag}: ${msg}`);
-}
-function stopAlarm(){alarm=false;testing=false;$('sos').classList.remove('on');if(navigator.vibrate){try{navigator.vibrate(0)}catch(e){}}stopBeep();addLog('Alarm susturuldu.')}
-function testBgNotification(){sendSystemNotification('DepremVar Lite Test','Yerel bildirim ve ses sistemi çalışıyor.');trigger('TEST','Yerel bildirim testi')}
+    function lonToWorldX(lon, z) {
+      const scale = 256 * (1 << z);
+      return ((lon + 180) / 360) * scale;
+    }
 
-function toggleBgAlert(on){
- bgAlert=!!on;$('sw-main').checked=bgAlert;$('sw-tab2').checked=bgAlert;
- $('warn-sub').innerText=bgAlert?`Aktif • Eşik: ${$('al-mag').value}+ Mw, Mesafe: ${$('al-dist').value} km`:'Kapalı • Açıldığında yeni depremleri ve yetkili yönetici uyarılarını dinler.';
- clearInterval(bgTimer);bgTimer=null;
- if(bgAlert){askNotifPromise();bgTimer=setInterval(()=>{loadData(false);pollSupabaseAlerts()},60000);addLog('Otomatik izleme açıldı.')}
- save();
-}
-function checkNewEarthquakes(items){
- if(!bgAlert||!Array.isArray(items))return;
- const minMag=parseFloat($('al-mag').value||'3.5'),maxDist=parseFloat($('al-dist').value||'250');
- if(firstBoot){items.forEach(q=>alertedIds.add(q.id));firstBoot=false;return}
- for(const q of items){
-  if(alertedIds.has(q.id))continue;alertedIds.add(q.id);
-  const dist=hav(ref.lat,ref.lon,q.lat,q.lon);
-  if(q.mag>=minMag && dist<=maxDist){const txt=`${q.mag.toFixed(1)} Mw - ${q.place} (${Math.round(dist)} km)`;sendSystemNotification('DepremVar Lite Uyarı',txt);trigger('DEPREM',txt);break}
- }
-}
+    function latToWorldY(lat, z) {
+      const clamped = Math.max(-85.0511, Math.min(85.0511, lat));
+      const rad = (clamped * Math.PI) / 180;
+      const scale = 256 * (1 << z);
+      return ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * scale;
+    }
 
-function mercalli(a){return a<0.5?'I (Hafif)':a<1.8?'II-III':a<4?'IV':a<8?'V':a<15?'VI':'VII+'}
-function drawW(){
- const c=$('wc');if(!c)return;const r=c.getBoundingClientRect();if(!r.width||!r.height)return;
- c.width=Math.floor(r.width*devicePixelRatio);c.height=Math.floor(r.height*devicePixelRatio);
- const g=c.getContext('2d');g.scale(devicePixelRatio,devicePixelRatio);const w=r.width,h=r.height;
- g.fillStyle='#04070f';g.fillRect(0,0,w,h);g.strokeStyle='#152238';g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();
- g.strokeStyle='#38bdf8';g.lineWidth=2;g.beginPath();
- for(let i=0;i<smp.length;i++){const x=(i/(smp.length-1))*w,y=h/2-Math.max(-1,Math.min(1,smp[i]/12))*(h*0.42);if(i===0)g.moveTo(x,y);else g.lineTo(x,y)}
- g.stroke();
-}
-function pushSample(v){
- smp.push(v);if(smp.length>100)smp.shift();acc=Math.max(acc*0.85,v);
- $('va').innerText=acc.toFixed(2)+' m/s²';$('vm').innerText=mercalli(acc);drawW();
- if(sOn&&!testing&&!alarm&&Date.now()>armT&&Date.now()>coolT&&v>=thr){
-  hits.push(Date.now());hits=hits.filter(t=>Date.now()-t<2500);
-  if(hits.length>=2){coolT=Date.now()+8000;hits=[];trigger('SENSÖR',`Cihaz ivmesi ${v.toFixed(1)} m/s²`)}
- }
-}
-function handleMotion(e){
- if(!sOn||testing)return;const a=e.acceleration;
- if(a&&(a.x!==null||a.y!==null||a.z!==null)){pushSample(Math.hypot(a.x||0,a.y||0,a.z||0));return}
- const g=e.accelerationIncludingGravity;if(g){const gx=g.x||0,gy=g.y||0,gz=g.z||0;if(!grav)grav={x:gx,y:gy,z:gz};grav.x=.85*grav.x+.15*gx;grav.y=.85*grav.y+.15*gy;grav.z=.85*grav.z+.15*gz;pushSample(Math.hypot(gx-grav.x,gy-grav.y,gz-grav.z))}
-}
-async function toggleSensor(){
- if(sOn){sOn=false;grav=null;window.removeEventListener('devicemotion',handleMotion);$('vs').innerText='KAPALI';$('bs').innerText='Sensörü Bağla';return}
- const D=window.DeviceMotionEvent;if(D&&typeof D.requestPermission==='function'){try{const res=await D.requestPermission();if(res!=='granted')return}catch(e){return}}
- sOn=true;armT=Date.now()+ARM;grav=null;hits=[];window.addEventListener('devicemotion',handleMotion);$('vs').innerText='AKTİF';$('bs').innerText='Sensörü Durdur';
-}
-function startTest(){testing=true;trigger('TEST','Sarsıntı testi başlatıldı.');let t=0;const iv=setInterval(()=>{t++;pushSample(t<18?Math.sin(t*1.4)*10+6:.2);if(t>=24){clearInterval(iv);testing=false}},120)}
+    function worldToLonLat(wx, wy, z) {
+      const scale = 256 * (1 << z);
+      const lon = (wx / scale) * 360 - 180;
+      const n = Math.PI - (2 * Math.PI * wy) / scale;
+      const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+      return { lat, lon };
+    }
 
-function saveCache(list,srcLabel){try{localStorage.setItem(CACHE_KEY,JSON.stringify({items:list.slice(0,250),src:srcLabel}))}catch(e){}}
-function loadCache(){try{const p=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');return p&&Array.isArray(p.items)&&p.items.length?p:null}catch(e){return null}}
+    function drawSatelliteMap(filtered = getFilteredQuakes()) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const cssW = Math.max(300, Math.round(rect.width || 820));
+      const cssH = 390;
+      canvas.width = cssW * dpr;
+      canvas.height = cssH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-function initMap(){
- if(typeof L==='undefined'){
-  $('mi').innerText='Harita kütüphanesi yüklenemedi; deprem listesi aktif.';
-  return;
- }
- if(M){M.remove();M=null;}
- tileErrCount=0;
- M=L.map('map',{zoomControl:true,preferCanvas:true}).setView([39.1,35.2],5.5);
+      ctx.fillStyle = "#07101d";
+      ctx.fillRect(0, 0, cssW, cssH);
 
- const esriLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{
-  maxZoom:19,
-  attribution:'&copy; Esri'
- });
- esriLayer.on('tileerror',()=>{
-  tileErrCount++;
-  if(tileErrCount>=4&&M&&M.hasLayer(esriLayer)){
-   M.removeLayer(esriLayer);
-   $('mi').innerText='Dış karo sunucusu engellendi; fay ve deprem katmanları aktif.';
-  }
- });
- esriLayer.addTo(M);
+      const z = Math.max(2, Math.min(12, Math.round(viewState.zoom)));
+      const centerWx = lonToWorldX(viewState.centerLon, z);
+      const centerWy = latToWorldY(viewState.centerLat, z);
+      const topLeftWx = centerWx - cssW / 2;
+      const topLeftWy = centerWy - cssH / 2;
 
- FAULTS.forEach(f=>L.polyline(f.p,{color:'#ec4899',weight:2.5,opacity:.85,dashArray:'5 4'}).bindTooltip(f.n).addTo(M));
- LY=L.layerGroup().addTo(M);
- updateRefMarker();
- if(fq.length)applyF();
- setTimeout(()=>{if(M)M.invalidateSize()},200);
- setTimeout(()=>{if(M)M.invalidateSize()},800);
-}
-function updateRefMarker(){if(!M)return;if(lock)M.removeLayer(lock);lock=L.circleMarker([ref.lat,ref.lon],{radius:7,color:'#10b981',fillColor:'#10b981',fillOpacity:.9,weight:2}).bindTooltip(ref.name).addTo(M)}
-function focusRefMap(){if(M)M.setView([ref.lat,ref.lon],9)}
-function resetMapView(){if(M)M.setView([39.1,35.2],5.5)}
-function inRegion(q,r){return r==='all'||(r==='marmara'&&q.lat>=39.2&&q.lat<=42.2&&q.lon>=25.5&&q.lon<=32.5)||(r==='ege'&&q.lat>=36.5&&q.lat<=39.6&&q.lon>=25.5&&q.lon<=30.5)||(r==='dogu'&&q.lat>=36&&q.lat<=41.5&&q.lon>=36&&q.lon<=44.8)}
-function applyF(){
- const txt=($('se').value||'').trim().toLowerCase(),rg=$('rg').value,minM=parseFloat($('mg').value||'0');
- fq=all.filter(q=>q.mag>=minM&&inRegion(q,rg)&&(!txt||String(q.place||'').toLowerCase().includes(txt)));
- $('lc').innerText=fq.length+' kayıt';
- $('ql').innerHTML=fq.length?fq.map(q=>{const c=mc(q.mag),d=Math.round(hav(ref.lat,ref.lon,q.lat,q.lon));return `<div class="q${sel&&sel.id===q.id?' s':''}" onclick="selectEq('${esc(q.id)}')"><div class="mb" style="color:${c};border-color:${c};background:${c}22">${q.mag.toFixed(1)}<small>Mw</small></div><div class="qi"><div class="qp">${esc(q.place)}<span class="src-tag">${esc(q.src||'USGS')}</span></div><div class="qm"><span>${hm(q.time)} • ${q.depth.toFixed(1)} km</span><span>${d} km</span></div></div></div>`}).join(''):'<div style="padding:16px;color:var(--dm);font-size:.8rem">Kayıt yok.</div>';
- if(LY){LY.clearLayers();fq.slice(0,120).forEach(q=>{const c=mc(q.mag);L.circleMarker([q.lat,q.lon],{radius:Math.max(5,Math.min(14,q.mag*2.2)),color:c,fillColor:c,fillOpacity:.85,weight:1.5}).bindTooltip(`${q.mag.toFixed(1)} Mw - ${q.place}`).on('click',()=>selectEq(q.id)).addTo(LY)})}
-}
-function selectEq(id){
- const q=all.find(x=>x.id===id)||fq.find(x=>x.id===id);if(!q)return;sel=q;
- const d=hav(ref.lat,ref.lon,q.lat,q.lon),sp=Math.max(.2,d/3.5-d/6);
- $('dt').innerText=`${q.mag.toFixed(1)} Mw — ${q.place}`;$('d1').innerText=q.mag.toFixed(1)+' Mw';$('d2').innerText=q.depth.toFixed(1)+' km';
- $('d3').innerText=Math.round(d)+' km';$('d4').innerText='~'+sp.toFixed(1)+' sn';$('d5').innerText=Math.pow(10,1.5*q.mag+4.8).toExponential(2)+' J';$('d6').innerText=q.depth<33?'Sığ Odaklı':'Orta/Derin';
- if(M)M.setView([q.lat,q.lon],7);applyF();
-}
-function toRisk(){if(sel){$('iD').value=Math.max(1,Math.round(hav(ref.lat,ref.lon,sel.lat,sel.lon)));$('iM').value=sel.mag.toFixed(1);risk()}showTab('t3')}
-function updateKpis(s){
- $('kc').innerText=String(all.length);$('ks').innerText=s;if(!all.length)return;
- let mx=all[0],nr=all[0],md=hav(ref.lat,ref.lon,all[0].lat,all[0].lon);
- for(const q of all){if(q.mag>mx.mag)mx=q;const d=hav(ref.lat,ref.lon,q.lat,q.lon);if(d<md){md=d;nr=q}}
- $('kmx').innerText=mx.mag.toFixed(1)+' Mw';$('kmp').innerText=mx.place;$('knr').innerText=Math.round(md)+' km';$('knrp').innerText=`${nr.mag.toFixed(1)} • ${nr.place}`;renderMagDist();
-}
-async function fetchUsgs(){
- const end=new Date().toISOString(),start=new Date(Date.now()-7*864e5).toISOString();
- const res=await fetchTimeout(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=${encodeURIComponent(start)}&endtime=${encodeURIComponent(end)}&minmagnitude=1.8&minlatitude=35.5&maxlatitude=42.5&minlongitude=25.5&maxlongitude=45.0&limit=150`);
- const d=await res.json();return (d.features||[]).map(f=>({id:f.id,place:f.properties?.place||'Bilinmeyen',mag:+(f.properties?.mag||0),depth:+(f.geometry?.coordinates?.[2]??10),lon:+(f.geometry?.coordinates?.[0]??0),lat:+(f.geometry?.coordinates?.[1]??0),time:+(f.properties?.time||Date.now()),src:'USGS'})).filter(x=>x.mag>0&&x.lat&&x.lon);
-}
-async function loadData(manual=false){
- if(manual)$('ks').innerText='Güncelleniyor...';
- try{
-  const items=await fetchUsgs();
-  if(items.length){
-   items.sort((a,b)=>b.time-a.time);all=items;saveCache(all,'USGS GeoJSON');
-   updateKpis('USGS GeoJSON • Canlı');applyF();checkNewEarthquakes(all);
-   if(M)setTimeout(()=>M.invalidateSize(),150);return;
-  }
- }catch(e){addLog('Veri erişim bilgisi: '+(e?.message||e))}
- const c=loadCache();if(c){all=c.items;updateKpis(c.src+' • Önbellek');applyF();return}
- all=FALLBACK_DEMO.slice();updateKpis('Yerel Örnek');applyF();
-}
-function dlCsv(){const r=[['id','zaman','buyukluk','derinlik','enlem','boylam','bolge']];fq.forEach(q=>r.push([q.id,new Date(q.time).toISOString(),q.mag,q.depth,q.lat,q.lon,`"${String(q.place).replace(/"/g,'""')}"`]));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.map(x=>x.join(',')).join('\n')],{type:'text/csv'}));a.download='depremvar_lite.csv';a.click()}
-function risk(){const d=Math.max(1,+$('iD').value||65),m=Math.max(1,Math.min(9.5,+$('iM').value||5.8)),s=+$('iS').value||1.35,b=+$('iB').value||1.15;const sp=Math.max(.2,d/3.5-d/6),pga=(Math.pow(10,.5*m-1.4)*1000/Math.pow(d+12,1.15))*s*b;$('oT').innerText='~'+sp.toFixed(1)+' sn';$('oR').innerText=`~${pga.toFixed(0)} cm/s²`}
-function renderMagDist(){const b=[['<2.5',all.filter(q=>q.mag<2.5).length,'#10b981'],['2.5-3.4',all.filter(q=>q.mag>=2.5&&q.mag<3.5).length,'#f59e0b'],['3.5-4.4',all.filter(q=>q.mag>=3.5&&q.mag<4.5).length,'#f97316'],['4.5+',all.filter(q=>q.mag>=4.5).length,'#ef4444']],t=Math.max(1,all.length);$('db').innerHTML=b.map(x=>{const p=Math.round(x[1]/t*100);return `<div><div class="br"><span>${x[0]}</span><b>${x[1]} (${p}%)</b></div><div class="bg"><i style="width:${p}%;background:${x[2]}"></i></div></div>`}).join('')}
-function renderSpTable(){$('pt').innerHTML=[15,30,60,100,150,250,400].map(d=>`<tr><td>${d} km</td><td>${(d/6).toFixed(1)} sn</td><td>${(d/3.5).toFixed(1)} sn</td><td><b>${(d/3.5-d/6).toFixed(1)} sn</b></td></tr>`).join('')}
-function renderFaults(){$('fc').innerHTML=FAULTS.map(f=>`<div class="fb"><b>${esc(f.n)}</b><div>~${f.len} km • ${esc(f.r)}</div><div style="color:var(--dm)">${esc(f.z)}</div></div>`).join('')}
+      const tileSize = 256;
+      const minTileX = Math.floor(topLeftWx / tileSize);
+      const maxTileX = Math.floor((topLeftWx + cssW) / tileSize);
+      const minTileY = Math.floor(topLeftWy / tileSize);
+      const maxTileY = Math.floor((topLeftWy + cssH) / tileSize);
 
-const CHECK_ITEMS=['72 saatlik su ve gıda','Fener, pil ve powerbank','İlk yardım ve ilaçlar','Kimlik ve nakit','Düdük ve kalın ayakkabı'];
-function renderChecklist(){$('cl').innerHTML=CHECK_ITEMS.map((t,i)=>`<label class="ck" id="ck_row_${i}"><input type="checkbox" onchange="updateCheckProgress()"><span>${esc(t)}</span></label>`).join('');updateCheckProgress()}
-function updateCheckProgress(){const inp=[...document.querySelectorAll('#cl input')];inp.forEach((x,i)=>{const r=$('ck_row_'+i);if(r)r.classList.toggle('d',x.checked)});$('cp').innerText=`${inp.filter(x=>x.checked).length}/${CHECK_ITEMS.length}`;save()}
-function loadContacts(){try{contacts=JSON.parse(localStorage.getItem(CONTACTS_KEY)||'[]')}catch(e){contacts=[]}renderContacts()}
-function addEmergencyContact(){const n=($('ec-name').value||'').trim(),p=($('ec-phone').value||'').trim();if(!n||!p)return;contacts.push({id:Date.now(),name:n,phone:p});try{localStorage.setItem(CONTACTS_KEY,JSON.stringify(contacts))}catch(e){}$('ec-name').value='';$('ec-phone').value='';renderContacts()}
-function removeContact(id){contacts=contacts.filter(c=>c.id!==id);try{localStorage.setItem(CONTACTS_KEY,JSON.stringify(contacts))}catch(e){}renderContacts()}
-function renderContacts(){$('ec-list').innerHTML=contacts.length?contacts.map(c=>`<div class="ct-item"><div><b>${esc(c.name)}</b><div style="color:var(--dm);font-size:.72rem">${esc(c.phone)}</div></div><button onclick="removeContact(${c.id})" class="dg" style="min-height:28px;padding:4px 8px">Sil</button></div>`).join(''):'<div style="font-size:.74rem;color:var(--dm)">Kayıtlı kişi yok.</div>'}
-function sendSafetyStatus(s){addLog(`Durum: ${s}`);if(contacts.length)location.href=`sms:${encodeURIComponent(contacts[0].phone)}?body=${encodeURIComponent('DepremVar Lite: '+s+' ('+ref.name+')')}`}
+      for (let ty = minTileY; ty <= maxTileY; ty++) {
+        for (let tx = minTileX; tx <= maxTileX; tx++) {
+          const drawX = Math.round(tx * tileSize - topLeftWx);
+          const drawY = Math.round(ty * tileSize - topLeftWy);
+          const entry = getSatelliteTile(z, tx, ty);
+          if (entry && entry.loaded) {
+            ctx.drawImage(entry.img, drawX, drawY, tileSize, tileSize);
+          } else {
+            ctx.fillStyle = "#0c1829";
+            ctx.fillRect(drawX, drawY, tileSize, tileSize);
+          }
+        }
+      }
 
-function setBadge(id,ok,txt){const el=$(id);if(!el)return;el.className='badge '+(ok===true?'ok':ok===false?'no':'');el.innerText=txt}
-async function askNotifPromise(){if(hasNativeBridge())return true;if(!('Notification' in window))return false;if(Notification.permission==='granted')return true;try{return (await Notification.requestPermission())==='granted'}catch(e){return false}}
-async function refreshPermissionBadges(){setBadge('p-notif',hasNativeBridge()||('Notification' in window&&Notification.permission==='granted'),'Hazır');setBadge('p-geo',permState.geo==='granted','Konum');updateUserUI()}
-function populateCities(){$('rc').innerHTML=CITIES.map((c,i)=>`<option value="${i}">${esc(c[0])}</option>`).join('')}
-function setRef(){const c=CITIES[parseInt($('rc').value||'0',10)||0]||CITIES[0];ref={name:c[0],lat:c[1],lon:c[2]};$('kr').innerText=ref.name;updateRefMarker();if(all.length)updateKpis($('ks').innerText)}
-function save(){try{localStorage.setItem(SET_KEY,JSON.stringify({rc:+$('rc').value||0,th:+$('th').value||8,sd:$('sd').checked,alMag:$('al-mag').value,alDist:$('al-dist').value,bgAlert}))}catch(e){}thr=+$('th').value||8;snd=$('sd').checked}
-function loadSet(){try{const r=JSON.parse(localStorage.getItem(SET_KEY)||'null');if(r){$('rc').value=String(r.rc||0);$('th').value=String(r.th||8);$('sd').checked=r.sd!==false;if(r.alMag)$('al-mag').value=r.alMag;if(r.alDist)$('al-dist').value=r.alDist;if(r.bgAlert)toggleBgAlert(true)}}catch(e){}setRef()}
-function resetSet(){localStorage.removeItem(SET_KEY);$('rc').value='0';$('th').value='8';$('sd').checked=true;toggleBgAlert(false);setRef()}
+      // Hafif koyu uydu kontrast katmanı
+      ctx.fillStyle = "rgba(7, 14, 26, 0.22)";
+      ctx.fillRect(0, 0, cssW, cssH);
 
-restoreSession();
-populateCities();
-renderChecklist();
-loadContacts();
-renderSpTable();
-renderFaults();
-loadSet();
-risk();
-all=FALLBACK_DEMO.slice();
-updateKpis('Yerel Örnek');
-applyF();
-initMap();
-drawW();
-rlog();
-refreshPermissionBadges();
-loadData(false);
-loadSupabaseNotes();
-pollSupabaseAlerts();
-</script>
+      // Sol üst uydu rozeti
+      ctx.fillStyle = "rgba(11, 15, 23, 0.78)";
+      ctx.fillRect(10, 10, 215, 24);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "600 11px system-ui, sans-serif";
+      ctx.fillText(`UYDU GÖRÜNÜMÜ • Z${z} (${filtered.length} deprem)`, 18, 26);
+
+      // Deprem noktalarını çiz
+      viewState.drawnPoints = [];
+      for (const q of filtered) {
+        const wx = lonToWorldX(q.lon, z);
+        const wy = latToWorldY(q.lat, z);
+        const px = wx - topLeftWx;
+        const py = wy - topLeftWy;
+        if (px < -30 || px > cssW + 30 || py < -30 || py > cssH + 30) continue;
+
+        const r = Math.max(6, Math.min(18, 6 + q.mag * 2.1));
+        const isSel = q.id === selectedId;
+        const fill = q.mag >= 4.5 ? "#ef4444" : (q.mag >= 3.0 ? "#f59e0b" : "#22c55e");
+
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.lineWidth = isSel ? 3 : 1.8;
+        ctx.strokeStyle = isSel ? "#38bdf8" : "#ffffff";
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.fillText(`${q.mag.toFixed(1)}`, px + r + 4, py + 4);
+
+        viewState.drawnPoints.push({ ...q, px, py, r });
+      }
+    }
+
+    canvas.addEventListener("mousedown", (e) => {
+      viewState.dragging = true;
+      viewState.dragMoved = false;
+      viewState.lastX = e.clientX;
+      viewState.lastY = e.clientY;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!viewState.dragging) return;
+      const dx = e.clientX - viewState.lastX;
+      const dy = e.clientY - viewState.lastY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) viewState.dragMoved = true;
+      viewState.lastX = e.clientX;
+      viewState.lastY = e.clientY;
+
+      const z = Math.max(2, Math.min(12, Math.round(viewState.zoom)));
+      const curWx = lonToWorldX(viewState.centerLon, z) - dx;
+      const curWy = latToWorldY(viewState.centerLat, z) - dy;
+      const ll = worldToLonLat(curWx, curWy, z);
+      viewState.centerLon = Math.max(-180, Math.min(180, ll.lon));
+      viewState.centerLat = Math.max(-80, Math.min(80, ll.lat));
+      drawSatelliteMap();
+    });
+
+    window.addEventListener("mouseup", () => {
+      viewState.dragging = false;
+    });
+
+    canvas.addEventListener("touchstart", (e) => {
+      if (!e.touches.length) return;
+      viewState.dragging = true;
+      viewState.dragMoved = false;
+      viewState.lastX = e.touches[0].clientX;
+      viewState.lastY = e.touches[0].clientY;
+    }, { passive: true });
+
+    canvas.addEventListener("touchmove", (e) => {
+      if (!viewState.dragging || !e.touches.length) return;
+      const dx = e.touches[0].clientX - viewState.lastX;
+      const dy = e.touches[0].clientY - viewState.lastY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) viewState.dragMoved = true;
+      viewState.lastX = e.touches[0].clientX;
+      viewState.lastY = e.touches[0].clientY;
+
+      const z = Math.max(2, Math.min(12, Math.round(viewState.zoom)));
+      const curWx = lonToWorldX(viewState.centerLon, z) - dx;
+      const curWy = latToWorldY(viewState.centerLat, z) - dy;
+      const ll = worldToLonLat(curWx, curWy, z);
+      viewState.centerLon = Math.max(-180, Math.min(180, ll.lon));
+      viewState.centerLat = Math.max(-80, Math.min(80, ll.lat));
+      drawSatelliteMap();
+    }, { passive: true });
+
+    canvas.addEventListener("touchend", () => {
+      viewState.dragging = false;
+    });
+
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      viewState.zoom = Math.max(2, Math.min(12, viewState.zoom + (e.deltaY < 0 ? 1 : -1)));
+      drawSatelliteMap();
+    }, { passive: false });
+
+    canvas.addEventListener("click", (e) => {
+      if (viewState.dragMoved) return;
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+      let hit = null;
+      for (const p of viewState.drawnPoints) {
+        if (Math.hypot(p.px - clickX, p.py - clickY) <= p.r + 7) {
+          hit = p;
+          break;
+        }
+      }
+      if (hit) selectQuake(hit.id, false, true);
+    });
+
+    zoomInBtn.addEventListener("click", () => {
+      viewState.zoom = Math.min(12, viewState.zoom + 1);
+      drawSatelliteMap();
+    });
+
+    zoomOutBtn.addEventListener("click", () => {
+      viewState.zoom = Math.max(2, viewState.zoom - 1);
+      drawSatelliteMap();
+    });
+
+    focusTrBtn.addEventListener("click", () => {
+      viewState.centerLon = 35.0;
+      viewState.centerLat = 39.0;
+      viewState.zoom = 5;
+      drawSatelliteMap();
+    });
+
+    window.addEventListener("resize", () => drawSatelliteMap());
+
+    // --- ALARM & SES ---
+    function stopAlarm() {
+      if (alarmTimer) {
+        clearInterval(alarmTimer);
+        alarmTimer = null;
+      }
+      alertBanner.classList.remove("show", "emergency");
+    }
+
+    function playTone(freq, durationMs, gainLevel = 0.25) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.value = freq;
+        gain.gain.value = gainLevel;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        setTimeout(() => osc.stop(), durationMs);
+      } catch (_) {}
+    }
+
+    function triggerAlert(level, title, body) {
+      stopAlarm();
+      alertBannerText.textContent = `${title} — ${body}`;
+      alertBanner.classList.add("show");
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.showNotification === "function") {
+        try { window.AndroidBridge.showNotification(title, body); } catch (_) {}
+      }
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification(title, { body }); } catch (_) {}
+      }
+
+      if (level === "voice") {
+        playTone(620, 350, 0.25);
+        setTimeout(() => playTone(820, 350, 0.25), 420);
+      } else if (level === "high") {
+        let toggle = false;
+        alarmTimer = setInterval(() => {
+          playTone(toggle ? 950 : 720, 260, 0.45);
+          toggle = !toggle;
+        }, 380);
+      } else if (level === "emergency") {
+        alertBanner.classList.add("emergency");
+        let toggle = false;
+        alarmTimer = setInterval(() => {
+          playTone(toggle ? 1200 : 650, 320, 0.7);
+          toggle = !toggle;
+        }, 340);
+      }
+    }
+
+    function distanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function evaluateQuakeAlarm(mag, distKm) {
+      if (mag >= 6.0 && distKm <= 500) return { level: "emergency", label: "ACİL DURUM ALARMI" };
+      if (mag >= 5.0 && mag < 6.0 && distKm <= 250) return { level: "high", label: "YÜKSEK SESLİ ALARM" };
+      if (mag >= 4.0 && mag < 5.0 && distKm <= 150) return { level: "voice", label: "Sesli Bildirim" };
+      if (mag >= 3.0 && mag < 4.0 && distKm <= 50) return { level: "normal", label: "Normal Bildirim" };
+      return null;
+    }
+
+    function requestUserLocation() {
+      if (!navigator.geolocation) {
+        locationStatusText.textContent = "Konum servisi desteklenmiyor.";
+        return;
+      }
+      locationStatusText.textContent = "Konum alınıyor...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userLocation = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+          locationStatusText.textContent = `Konum: ${userLocation.lat.toFixed(3)}°, ${userLocation.lon.toFixed(3)}°`;
+          allQuakes = allQuakes.map((q) => ({
+            ...q,
+            dist: distanceKm(userLocation.lat, userLocation.lon, q.lat, q.lon)
+          }));
+          renderList();
+        },
+        () => {
+          locationStatusText.textContent = "Konum izni alınamadı (mesafe bazlı alarm için izin ver).";
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    // --- TÜM AÇIK KAYNAKLARDAN VERİ ÇEKME (USGS + AFAD + KANDİLLİ + SİSMİK HARİTA) ---
+    function parseTimestamp(val, fallback) {
+      if (typeof val === "number") return val > 1e12 ? val : val * 1000;
+      if (typeof val === "string" && val.trim()) {
+        const clean = val.trim().replace(/\./g, "-").replace(" ", "T");
+        const parsed = Date.parse(clean);
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+      return fallback;
+    }
+
+    async function fetchJsonSafe(url, timeoutMs = 6500) {
+      const controller = new AbortController();
+      const t = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_) {
+        return null;
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    function normalizeRows(rows, defaultSource, nowMs) {
+      if (!Array.isArray(rows)) return [];
+      return rows.map((r, idx) => {
+        const coords = (r.geojson && Array.isArray(r.geojson.coordinates)) ? r.geojson.coordinates : null;
+        const lat = parseFloat(r.latitude ?? r.lat ?? (coords ? coords[1] : 0));
+        const lon = parseFloat(r.longitude ?? r.lon ?? r.lng ?? (coords ? coords[0] : 0));
+        const mag = parseFloat(r.magnitude ?? r.mag ?? r.ml ?? r.mw ?? 0);
+        const depth = parseFloat(r.depth ?? (coords ? coords[2] : 0));
+        const t = parseTimestamp(r.date ?? r.eventDate ?? r.date_time ?? r.time, nowMs);
+        const src = String(r.source || r.provider || defaultSource).toUpperCase();
+        const place = r.location || r.title || r.district || r.province || `${src} Kaydı`;
+        const dist = userLocation ? distanceKm(userLocation.lat, userLocation.lon, lat, lon) : null;
+        return {
+          id: `${src.toLowerCase()}-${r.eventID || r.earthquake_id || r.id || `${t}-${lat.toFixed(2)}-${lon.toFixed(2)}-${idx}`}`,
+          source: src,
+          mag: Number.isFinite(mag) ? mag : 0,
+          place,
+          time: t,
+          lon: Number.isFinite(lon) ? lon : 0,
+          lat: Number.isFinite(lat) ? lat : 0,
+          depth: Number.isFinite(depth) ? Math.max(0, depth) : 0,
+          dist
+        };
+      }).filter((item) =>
+        item.lat !== 0 &&
+        item.lon !== 0 &&
+        item.time > 0 &&
+        nowMs - item.time <= TWENTY_FOUR_HOURS_MS
+      );
+    }
+
+    async function fetchUsgsOpen(nowMs) {
+      const json = await fetchJsonSafe("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson");
+      if (!json || !Array.isArray(json.features)) return [];
+      return json.features.map((f) => {
+        const p = f.properties || {};
+        const g = (f.geometry && f.geometry.coordinates) || [0, 0, 0];
+        const lon = typeof g[0] === "number" ? g[0] : 0;
+        const lat = typeof g[1] === "number" ? g[1] : 0;
+        const dist = userLocation ? distanceKm(userLocation.lat, userLocation.lon, lat, lon) : null;
+        return {
+          id: f.id || `usgs-${p.time}-${p.mag}-${p.place}`,
+          source: "USGS",
+          mag: typeof p.mag === "number" ? p.mag : 0,
+          place: p.place || "Bilinmeyen Konum",
+          time: typeof p.time === "number" ? p.time : 0,
+          lon,
+          lat,
+          depth: typeof g[2] === "number" ? Math.max(0, g[2]) : 0,
+          dist
+        };
+      }).filter((item) => item.time > 0 && nowMs - item.time <= TWENTY_FOUR_HOURS_MS);
+    }
+
+    async function fetchAfadOpen(nowMs) {
+      const startIso = new Date(nowMs - TWENTY_FOUR_HOURS_MS).toISOString().slice(0, 19);
+      const endIso = new Date(nowMs).toISOString().slice(0, 19);
+      const afadUrl = `https://servisnet.afad.gov.tr/apigateway/deprem/apiv2/event/filter?start=${encodeURIComponent(startIso)}&end=${encodeURIComponent(endIso)}&format=json`;
+      const endpoints = [
+        afadUrl,
+        `https://corsproxy.io/?${encodeURIComponent(afadUrl)}`
+      ];
+      for (const u of endpoints) {
+        const json = await fetchJsonSafe(u);
+        if (!json) continue;
+        const rows = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
+        const items = normalizeRows(rows, "AFAD", nowMs);
+        if (items.length > 0) return items;
+      }
+      return [];
+    }
+
+    async function fetchKandilliOpen(nowMs) {
+      const json = await fetchJsonSafe("https://api.orhanaydogdu.com.tr/deprem/api/kandilli/live?limit=250");
+      if (!json) return [];
+      const rows = Array.isArray(json) ? json : (Array.isArray(json.result) ? json.result : (Array.isArray(json.data) ? json.data : []));
+      return normalizeRows(rows, "KANDİLLİ", nowMs);
+    }
+
+    async function fetchSismikHaritaOpen(nowMs) {
+      const fromDate = new Date(nowMs - TWENTY_FOUR_HOURS_MS).toISOString().slice(0, 10);
+      const toDate = new Date(nowMs).toISOString().slice(0, 10);
+      const url = `https://sismikharita.com/api.php?date_from=${fromDate}&date_to=${toDate}&sources=afad,kandilli,usgs,emsc&limit=1000`;
+      const json = await fetchJsonSafe(url);
+      if (!json) return [];
+      const rows = Array.isArray(json) ? json : (Array.isArray(json.earthquakes) ? json.earthquakes : (Array.isArray(json.data) ? json.data : []));
+      return normalizeRows(rows, "AÇIK-KAYNAK", nowMs);
+    }
+
+    function mergeAllSources(lists) {
+      const merged = [];
+      for (const list of lists) {
+        for (const item of list) {
+          const dup = merged.some((m) =>
+            Math.abs(m.time - item.time) <= 120000 &&
+            distanceKm(m.lat, m.lon, item.lat, item.lon) <= 35
+          );
+          if (!dup) merged.push(item);
+        }
+      }
+      return merged;
+    }
+
+    // --- HESAP KAYIT VE GİRİŞ ---
+    function loadAccounts() {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS) || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveAccounts(list) {
+      localStorage.setItem(STORAGE_ACCOUNTS, JSON.stringify(list));
+    }
+
+    function showAuthMsg(el, text, type) {
+      el.textContent = text;
+      el.className = `auth-msg ${type}`;
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      modeLoginBtn.classList.toggle("active", mode === "login");
+      modeSignupBtn.classList.toggle("active", mode === "signup");
+      usernameFieldWrap.classList.toggle("hidden", mode !== "signup");
+      authSubmitBtn.textContent = mode === "signup" ? "Kayıt Ol" : "Giriş Yap";
+      authMessage.className = "auth-msg";
+    }
+
+    function handleAuthSubmit() {
+      const email = authEmail.value.trim().toLowerCase();
+      const password = authPassword.value;
+      const username = authUsername.value.trim();
+
+      if (!email || !password) {
+        return showAuthMsg(authMessage, "E-posta ve şifre zorunludur.", "error");
+      }
+
+      const accounts = loadAccounts();
+
+      if (authMode === "signup") {
+        if (!username) {
+          return showAuthMsg(authMessage, "Lütfen kullanıcı adı girin.", "error");
+        }
+        if (password.length < 6) {
+          return showAuthMsg(authMessage, "Şifre en az 6 karakter olmalı.", "error");
+        }
+        const exists = accounts.some((a) => a.email === email);
+        if (exists) {
+          return showAuthMsg(authMessage, "Bu e-posta ile zaten hesap kayıtlı.", "error");
+        }
+
+        accounts.push({ email, password, username });
+        saveAccounts(accounts);
+        authPassword.value = "";
+        showAuthMsg(authMessage, "Kayıt tamamlandı. Şimdi şifrenle giriş yapabilirsin.", "ok");
+        setAuthMode("login");
+      } else {
+        const found = accounts.find((a) => a.email === email);
+        if (!found) {
+          return showAuthMsg(authMessage, "Bu e-posta ile kayıtlı hesap bulunamadı. Önce Kayıt Ol.", "error");
+        }
+        if (found.password !== password) {
+          return showAuthMsg(authMessage, "Şifre yanlış. Tekrar dene.", "error");
+        }
+
+        localStorage.setItem(STORAGE_SESSION, JSON.stringify({ email: found.email, username: found.username }));
+        authPassword.value = "";
+        onSessionActive({ email: found.email, username: found.username });
+      }
+    }
+
+    function onSessionActive(user) {
+      currentUser = user;
+      const email = (user.email || "").toLowerCase();
+      const isAdmin = email === ADMIN_EMAIL;
+      const displayName = user.username || email;
+
+      userStatusSub.textContent = isAdmin ? `Yönetici • ${displayName}` : `Kullanıcı • ${displayName}`;
+      tabAdmin.classList.toggle("hidden", !isAdmin);
+
+      authPanel.classList.add("hidden");
+      appHeader.classList.remove("hidden");
+      showTab("main");
+
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+      requestUserLocation();
+      fetchAllQuakes();
+    }
+
+    function showTab(tab) {
+      tabMain.classList.toggle("active", tab === "main");
+      tabSettings.classList.toggle("active", tab === "settings");
+      tabAdmin.classList.toggle("active", tab === "admin");
+
+      settingsPanel.classList.toggle("hidden", tab !== "settings");
+      adminPanel.classList.toggle("hidden", tab !== "admin");
+      mapSection.classList.remove("hidden");
+      quakeListEl.classList.remove("hidden");
+
+      setTimeout(() => drawSatelliteMap(), 60);
+    }
+
+    function sendAdminBroadcast() {
+      if (!currentUser || (currentUser.email || "").toLowerCase() !== ADMIN_EMAIL) {
+        return showAuthMsg(adminStatus, "Bu işlem yalnızca yönetici hesabına açıktır.", "error");
+      }
+      const title = adminTitle.value.trim();
+      const message = adminMessage.value.trim();
+      const level = adminLevel.value;
+
+      if (!title || !message) {
+        return showAuthMsg(adminStatus, "Başlık ve mesaj zorunludur.", "error");
+      }
+
+      const list = JSON.parse(localStorage.getItem(STORAGE_BROADCASTS) || "[]");
+      list.unshift({ title, message, level, time: Date.now() });
+      localStorage.setItem(STORAGE_BROADCASTS, JSON.stringify(list.slice(0, 50)));
+
+      adminTitle.value = "";
+      adminMessage.value = "";
+      showAuthMsg(adminStatus, "Bildirim/Alarm gönderildi.", "ok");
+      triggerAlert(level, title, message);
+    }
+
+    function loadMinMag() {
+      const saved = parseFloat(localStorage.getItem(STORAGE_MIN_MAG));
+      return Number.isFinite(saved) && saved >= 0 ? saved : 0.5;
+    }
+    function saveMinMag(val) { localStorage.setItem(STORAGE_MIN_MAG, String(val)); }
+    function loadSeenIds() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_SEEN_IDS) || "[]");
+        return new Set(Array.isArray(raw) ? raw : []);
+      } catch { return new Set(); }
+    }
+    function saveSeenIds() {
+      localStorage.setItem(STORAGE_SEEN_IDS, JSON.stringify(Array.from(seenIds).slice(-800)));
+    }
+    function syncMagnitudeUI() {
+      const formatted = minMag.toFixed(1);
+      minMagSlider.value = formatted;
+      settingsMagLabel.textContent = `${formatted}+`;
+      activeFilterBadge.textContent = `Min ${formatted}+`;
+      saveMinMag(minMag);
+      presetsContainer.querySelectorAll(".mag-chip").forEach((chip) => {
+        chip.classList.toggle("active", Math.abs(parseFloat(chip.dataset.mag) - minMag) < 0.05);
+      });
+    }
+    function formatTime(ms) {
+      return new Date(ms).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    }
+    function getMagClass(mag) {
+      if (mag >= 4.5) return "high";
+      if (mag >= 3.0) return "mid";
+      return "low";
+    }
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function getFilteredQuakes() {
+      const now = Date.now();
+      return allQuakes
+        .filter((item) => now - item.time <= TWENTY_FOUR_HOURS_MS)
+        .filter((item) => item.mag >= minMag)
+        .sort((a, b) => b.time - a.time);
+    }
+    function selectQuake(id, panSat = false, scrollCard = false) {
+      selectedId = id;
+      const filtered = getFilteredQuakes();
+      const found = filtered.find((q) => q.id === id) || null;
+      if (found) {
+        const distTxt = found.dist !== null ? ` • Mesafe: <strong>${Math.round(found.dist)} km</strong>` : "";
+        selectedInfoEl.innerHTML = `<span><strong>${found.mag.toFixed(1)}</strong> (${found.source}) • ${escapeHtml(found.place)}</span><span>Derinlik: <strong>${found.depth.toFixed(1)} km</strong>${distTxt}</span>`;
+        if (panSat) {
+          viewState.centerLon = found.lon;
+          viewState.centerLat = found.lat;
+          viewState.zoom = Math.max(viewState.zoom, 7);
+        }
+      }
+      renderList(filtered, scrollCard);
+    }
+
+    function renderList(filtered = getFilteredQuakes(), scrollCard = false) {
+      const counts = {};
+      for (const q of filtered) {
+        counts[q.source] = (counts[q.source] || 0) + 1;
+      }
+      const summaryParts = Object.entries(counts).map(([k, v]) => `${k}: ${v}`);
+      sourceSummaryBadge.textContent = summaryParts.length ? summaryParts.join(" • ") : "0 kayıt";
+      countText.textContent = `Son 24 saatte gösterilen: ${filtered.length} deprem`;
+
+      if (!filtered.length) {
+        quakeListEl.innerHTML = `<div class="empty">Son 24 saat içinde ${minMag.toFixed(1)} ve üzeri büyüklükte kayıt bulunamadı.</div>`;
+        drawSatelliteMap([]);
+        return;
+      }
+      if (!selectedId || !filtered.some((q) => q.id === selectedId)) selectedId = filtered[0].id;
+      quakeListEl.innerHTML = filtered.map((q) => {
+        const cls = getMagClass(q.mag);
+        const activeCls = q.id === selectedId ? "active" : "";
+        const distHtml = q.dist !== null ? `<span>Uzaklık: ${Math.round(q.dist)} km</span>` : "";
+        return `
+          <article class="card ${activeCls}" data-id="${escapeHtml(q.id)}">
+            <div class="mag-box ${cls}">
+              <span class="mag-num">${q.mag.toFixed(1)}</span>
+              <span class="mag-tag">${escapeHtml(q.source)}</span>
+            </div>
+            <div>
+              <div class="place">${escapeHtml(q.place)}</div>
+              <div class="meta">
+                <span>Saat: ${formatTime(q.time)}</span>
+                <span>Derinlik: ${q.depth.toFixed(1)} km</span>
+                ${distHtml}
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+
+      quakeListEl.querySelectorAll(".card").forEach((card) => {
+        card.addEventListener("click", () => selectQuake(card.dataset.id, true, false));
+        if (scrollCard && card.dataset.id === selectedId) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      drawSatelliteMap(filtered);
+    }
+
+    async function fetchAllQuakes() {
+      const now = Date.now();
+      const [usgsList, afadList, kandilliList, sismikList] = await Promise.all([
+        fetchUsgsOpen(now),
+        fetchAfadOpen(now),
+        fetchKandilliOpen(now),
+        fetchSismikHaritaOpen(now)
+      ]);
+
+      const parsed = mergeAllSources([afadList, kandilliList, sismikList, usgsList]);
+
+      if (!parsed.length && !allQuakes.length) {
+        countText.textContent = "Açık kaynak verileri şu an alınamadı.";
+        return;
+      }
+
+      const newItems = parsed.filter((item) => !seenIds.has(item.id));
+      parsed.forEach((item) => seenIds.add(item.id));
+      saveSeenIds();
+
+      if (firstLoadDone && newItems.length > 0 && userLocation) {
+        for (const q of newItems) {
+          const rule = evaluateQuakeAlarm(q.mag, q.dist);
+          if (rule) {
+            triggerAlert(rule.level, `${rule.label} (${q.mag.toFixed(1)})`, `${q.place} • ${Math.round(q.dist)} km`);
+            break;
+          }
+        }
+      }
+
+      firstLoadDone = true;
+      allQuakes = parsed;
+      lastSyncText.textContent = `Son güncelleme: ${formatTime(now)}`;
+      renderList();
+    }
+
+    modeLoginBtn.addEventListener("click", () => setAuthMode("login"));
+    modeSignupBtn.addEventListener("click", () => setAuthMode("signup"));
+    authSubmitBtn.addEventListener("click", handleAuthSubmit);
+
+    logoutHeaderBtn.addEventListener("click", () => {
+      stopAlarm();
+      localStorage.removeItem(STORAGE_SESSION);
+      currentUser = null;
+      appHeader.classList.add("hidden");
+      mapSection.classList.add("hidden");
+      quakeListEl.classList.add("hidden");
+      settingsPanel.classList.add("hidden");
+      adminPanel.classList.add("hidden");
+      authPanel.classList.remove("hidden");
+    });
+
+    tabMain.addEventListener("click", () => showTab("main"));
+    tabSettings.addEventListener("click", () => showTab("settings"));
+    tabAdmin.addEventListener("click", () => showTab("admin"));
+    sendBroadcastBtn.addEventListener("click", sendAdminBroadcast);
+    getLocationBtn.addEventListener("click", requestUserLocation);
+    stopAlarmBtn.addEventListener("click", stopAlarm);
+
+    minMagSlider.addEventListener("input", (e) => {
+      minMag = parseFloat(e.target.value);
+      syncMagnitudeUI();
+      renderList();
+    });
+    presetsContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest(".mag-chip");
+      if (!btn) return;
+      minMag = parseFloat(btn.dataset.mag);
+      syncMagnitudeUI();
+      renderList();
+    });
+    refreshBtn.addEventListener("click", fetchAllQuakes);
+
+    syncMagnitudeUI();
+    setInterval(fetchAllQuakes, 60000);
+
+    try {
+      const savedSession = JSON.parse(localStorage.getItem(STORAGE_SESSION) || "null");
+      if (savedSession && savedSession.email) {
+        onSessionActive(savedSession);
+      }
+    } catch (_) {}
+  </script>
 </body>
 </html>
